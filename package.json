@@ -36,7 +36,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@hey-api/openapi-ts": "0.99.0",
-    "@pulsate-dev/api-schema": "0.1.1",
+    "@pulsate-dev/api-schema": "0.1.7",
     "@types/node": "26.6.11",
     "typescript": "5.9.3"
   }
