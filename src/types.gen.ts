@@ -97,10 +97,6 @@ export type GetAccountResponse = {
      */
     id: string;
     /**
-     * account email address (only when logged in to an account with viewing privileges)
-     */
-    email?: string;
-    /**
      * account name
      */
     name: string;
@@ -132,26 +128,6 @@ export type GetAccountResponse = {
      * note count
      */
     note_count: number;
-    /**
-     * account role (only when logged in to an account with viewing privileges)
-     */
-    role?: string;
-    /**
-     * account status (only when logged in to an account with viewing privileges)
-     */
-    status?: string;
-    /**
-     * account frozen status (only when logged in to an account with viewing privileges)
-     */
-    frozen?: string;
-    /**
-     * account silenced status (only when logged in to an account with viewing privileges)
-     */
-    silenced?: string;
-    /**
-     * account created at (only when logged in to an account with viewing privileges)
-     */
-    created_at?: string;
 };
 
 export type ResendVerificationEmailRequest = {
@@ -325,20 +301,6 @@ export type GetListTimelineResponse = Array<{
      * Note created date
      */
     created_at: string;
-    author: {
-        id: string;
-        name: string;
-        display_name: string;
-        bio: string;
-        avatar: string;
-        header: string;
-        followed_count: number;
-        following_count: number;
-    };
-    /**
-     * Original note ID (if this note is a renote)
-     */
-    original_note_id?: string;
     /**
      * Reactions
      */
@@ -389,6 +351,24 @@ export type GetListTimelineResponse = Array<{
          */
         thumbnail: string;
     }>;
+    author: {
+        id: string;
+        name: string;
+        display_name: string;
+        bio: string;
+        avatar: string;
+        header: string;
+        followed_count: number;
+        following_count: number;
+    };
+    /**
+     * Original note ID (if this note is a renote)
+     */
+    original_note_id?: string;
+    /**
+     * Whether the current user has renoted this note (always false if not logged in)
+     */
+    renoted: boolean;
 }>;
 
 export type ListId = string;
@@ -898,13 +878,13 @@ export type PostV0AccountsNameResendVerifyEmailData = {
 
 export type PostV0AccountsNameResendVerifyEmailErrors = {
     /**
-     * account email is already verified.
+     * Bad Request
      */
     400: {
         /**
-         * Account email address is already verified.
+         * Error codes
          */
-        error: 'ACCOUNT_ALREADY_VERIFIED';
+        error: 'ACCOUNT_ALREADY_VERIFIED' | 'YOU_ARE_BOT';
     };
     /**
      * You can not do this action.
@@ -1526,6 +1506,79 @@ export type PostV0AccountsNameHeaderResponses = {
 
 export type PostV0AccountsNameHeaderResponse = PostV0AccountsNameHeaderResponses[keyof PostV0AccountsNameHeaderResponses];
 
+export type DeleteV0SessionsSidData = {
+    body?: never;
+    path: {
+        /**
+         * Session ID
+         */
+        sid: string;
+    };
+    query?: never;
+    url: '/v0/sessions/:sid';
+};
+
+export type DeleteV0SessionsSidErrors = {
+    /**
+     * The current session is not valid.
+     */
+    401: {
+        /**
+         * Authentication is required, or the session is no longer valid.
+         */
+        error: 'UNAUTHORIZED';
+    };
+    /**
+     * Internal Server Error
+     */
+    500: InternalErrorResponse;
+};
+
+export type DeleteV0SessionsSidError = DeleteV0SessionsSidErrors[keyof DeleteV0SessionsSidErrors];
+
+export type DeleteV0SessionsSidResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteV0SessionsSidResponse = DeleteV0SessionsSidResponses[keyof DeleteV0SessionsSidResponses];
+
+export type DeleteV0SessionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v0/sessions';
+};
+
+export type DeleteV0SessionsErrors = {
+    /**
+     * The current session is not valid.
+     */
+    401: {
+        /**
+         * Authentication is required, or the session is no longer valid.
+         */
+        error: 'UNAUTHORIZED';
+    };
+    /**
+     * Internal Server Error
+     */
+    500: InternalErrorResponse;
+};
+
+export type DeleteV0SessionsError = DeleteV0SessionsErrors[keyof DeleteV0SessionsErrors];
+
+export type DeleteV0SessionsResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteV0SessionsResponse = DeleteV0SessionsResponses[keyof DeleteV0SessionsResponses];
+
 export type PostV0NotesData = {
     body?: {
         /**
@@ -2126,13 +2179,13 @@ export type DeleteV0NotesIdBookmarkData = {
 
 export type DeleteV0NotesIdBookmarkErrors = {
     /**
-     * Bookmark not found
+     * Note not found
      */
     404: {
         /**
-         * Note not found
+         * Error codes
          */
-        error: 'NOTE_NOT_FOUND';
+        error: 'NOTE_NOT_FOUND' | 'NOTE_BOOKMARK_NOT_FOUND';
     };
     /**
      * Internal Error
@@ -2814,7 +2867,9 @@ export type DeleteV0ListsIdMembersResponse = DeleteV0ListsIdMembersResponses[key
 
 export type GetV0ListsIdMembersData = {
     body?: never;
-    path?: never;
+    path: {
+        id: ListId;
+    };
     query?: never;
     url: '/v0/lists/:id/members';
 };

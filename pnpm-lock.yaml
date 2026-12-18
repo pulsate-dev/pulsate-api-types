@@ -192,8 +192,8 @@ importers:
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)
       '@pulsate-dev/api-schema':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.1.7
+        version: 0.1.7
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -304,8 +304,8 @@ packages:
     resolution: {integrity: sha512-9I2Zn6+NJLfaGoz9jN3lpwDgAYvfGeNYdbAIjJOqzs4Tpc+VU3Jqq4IofSUBKajiDS8k9fZIg18/z13mpk1bsA==}
     engines: {node: '>=8'}
 
-  '@pulsate-dev/api-schema@0.1.1':
-    resolution: {integrity: sha512-hE4nnTTjLvRB09dlH7R0D/cc5q4jO3CO77nJEjNhMl8iqi8S4mnO84w1m3+2ucuLbgoZqxsGFB+AjlvdPz5cpA==}
+  '@pulsate-dev/api-schema@0.1.7':
+    resolution: {integrity: sha512-GyQfn10EinFy8vsGCWqZXd1jIk1hjC7FFkjEaZNBy63u4ZWJHv3qjWH6nk2NcVQvSOR7dl7FJ4cc2izBFog8lQ==}
 
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
@@ -582,7 +582,7 @@ snapshots:
 
   '@lukeed/ms@2.0.2': {}
 
-  '@pulsate-dev/api-schema@0.1.1': {}
+  '@pulsate-dev/api-schema@0.1.7': {}
 
   '@types/json-schema@7.0.15': {}
 
