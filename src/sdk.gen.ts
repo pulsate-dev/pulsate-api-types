@@ -88,7 +88,14 @@ export const postV0Login = <ThrowOnError extends boolean = false>(options?: Opti
     }
 });
 
-export const postV0Refresh = <ThrowOnError extends boolean = false>(options: Options<PostV0RefreshData, ThrowOnError>): RequestResult<PostV0RefreshResponses, PostV0RefreshErrors, ThrowOnError> => (options.client ?? client).post<PostV0RefreshResponses, PostV0RefreshErrors, ThrowOnError>({ url: '/v0/refresh', ...options });
+export const postV0Refresh = <ThrowOnError extends boolean = false>(options: Options<PostV0RefreshData, ThrowOnError>): RequestResult<PostV0RefreshResponses, PostV0RefreshErrors, ThrowOnError> => (options.client ?? client).post<PostV0RefreshResponses, PostV0RefreshErrors, ThrowOnError>({
+    url: '/v0/refresh',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 export const deleteV0AccountsNameSilence = <ThrowOnError extends boolean = false>(options: Options<DeleteV0AccountsNameSilenceData, ThrowOnError>): RequestResult<DeleteV0AccountsNameSilenceResponses, DeleteV0AccountsNameSilenceErrors, ThrowOnError> => (options.client ?? client).delete<DeleteV0AccountsNameSilenceResponses, DeleteV0AccountsNameSilenceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
