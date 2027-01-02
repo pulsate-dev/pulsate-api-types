@@ -33,7 +33,7 @@ export type CreateAccountRequest = {
     name: string;
     email: string;
     /**
-     * Passphrase must be a UTF-8 string excluding spaces, tabs, full-width spaces, newlines, and null characters.
+     * Passphrase must be a UTF-8 string of 8 to 512 code points, excluding spaces, tabs, full-width spaces, newlines, and null characters. Length and characters are checked by the model so that the response carries INVALID_SEQUENCE or VULNERABLE_PASSPHRASE.
      */
     passphrase: string;
     /**
@@ -75,7 +75,7 @@ export type UpdateAccountRequest = {
      */
     email?: string;
     /**
-     * Passphrase
+     * Passphrase (8 to 512 code points, no whitespace or control characters)
      */
     passphrase?: string;
     /**
@@ -109,13 +109,13 @@ export type GetAccountResponse = {
      */
     bio: string;
     /**
-     * avatar URL
+     * avatar URL (empty string if not set)
      */
-    avatar: string;
+    avatar: string | '';
     /**
-     * header URL
+     * header URL (empty string if not set)
      */
-    header: string;
+    header: string | '';
     /**
      * followed count
      */
@@ -163,6 +163,10 @@ export type LoginResponse = {
      * authorization token
      */
     authorization_token: string;
+    /**
+     * refresh token. Only accepted by the refresh endpoint to issue a new authorization token
+     */
+    refresh_token: string;
 };
 
 export type LoginRequest = {
@@ -185,6 +189,13 @@ export type RefreshResponse = {
      * authorization token
      */
     authorization_token: string;
+};
+
+export type RefreshRequest = {
+    /**
+     * refresh token issued by the login endpoint
+     */
+    refresh_token: string;
 };
 
 export type GetAccountTimelineResponse = Array<{
@@ -455,9 +466,9 @@ export type GetListMemberResponseSchema = {
          */
         nickname: string;
         /**
-         * avatar URL
+         * avatar URL (empty string if not set)
          */
-        avatar: string;
+        avatar: string | '';
     }>;
 };
 
@@ -476,9 +487,9 @@ export type GetListConversationsResponse = Array<{
          */
         nickname: string;
         /**
-         * avatar URL
+         * avatar URL (empty string if not set)
          */
-        avatar: string;
+        avatar: string | '';
     };
     /**
      * Last message sent
@@ -592,7 +603,7 @@ export type PostV0AccountsErrors = {
         /**
          * Error codes
          */
-        error: 'INVALID_ACCOUNT_NAME' | 'TOO_LONG_ACCOUNT_NAME' | 'YOU_ARE_BOT';
+        error: 'INVALID_ACCOUNT_NAME' | 'TOO_LONG_ACCOUNT_NAME' | 'INVALID_SEQUENCE' | 'VULNERABLE_PASSPHRASE' | 'YOU_ARE_BOT';
     };
     /**
      * Conflict
@@ -650,6 +661,15 @@ export type PatchV0AccountsNameErrors = {
          * Account not found.
          */
         error: 'ACCOUNT_NOT_FOUND';
+    };
+    /**
+     * Conflict
+     */
+    409: {
+        /**
+         * Account email is already in use.
+         */
+        error: 'EMAIL_IN_USE';
     };
     /**
      * Internal Server Error
@@ -1082,13 +1102,7 @@ export type PostV0LoginResponses = {
 export type PostV0LoginResponse = PostV0LoginResponses[keyof PostV0LoginResponses];
 
 export type PostV0RefreshData = {
-    body?: never;
-    headers: {
-        /**
-         * Bearer token
-         */
-        Authorization: string;
-    };
+    body: RefreshRequest;
     path?: never;
     query?: never;
     url: '/v0/refresh';
@@ -1103,6 +1117,15 @@ export type PostV0RefreshErrors = {
          * error codes
          */
         error: 'INVALID_TOKEN' | 'EXPIRED_TOKEN';
+    };
+    /**
+     * You can not refresh.
+     */
+    403: {
+        /**
+         * Your account is frozen, you can't login.
+         */
+        error: 'YOU_ARE_FROZEN';
     };
     /**
      * Internal Server Error
@@ -2223,6 +2246,15 @@ export type PostV0NotesIdBookmarkData = {
 
 export type PostV0NotesIdBookmarkErrors = {
     /**
+     * Already bookmarked
+     */
+    400: {
+        /**
+         * You already bookmarked this note
+         */
+        error: 'ALREADY_BOOKMARKED';
+    };
+    /**
      * Note not found
      */
     404: {
@@ -2413,6 +2445,15 @@ export type GetV0TimelineHomeData = {
 
 export type GetV0TimelineHomeErrors = {
     /**
+     * Conflicting cursors
+     */
+    400: {
+        /**
+         * before_id and after_id cannot be specified at the same time
+         */
+        error: 'CONFLICTING_CURSORS';
+    };
+    /**
      * Nothing left
      */
     404: {
@@ -2560,6 +2601,15 @@ export type GetV0TimelineAccountsIdData = {
 
 export type GetV0TimelineAccountsIdErrors = {
     /**
+     * Conflicting cursors
+     */
+    400: {
+        /**
+         * before_id and after_id cannot be specified at the same time
+         */
+        error: 'CONFLICTING_CURSORS';
+    };
+    /**
      * You are blocked by specified account
      */
     403: {
@@ -2627,6 +2677,15 @@ export type GetV0ListsIdNotesData = {
 
 export type GetV0ListsIdNotesErrors = {
     /**
+     * Conflicting cursors
+     */
+    400: {
+        /**
+         * before_id and after_id cannot be specified at the same time
+         */
+        error: 'CONFLICTING_CURSORS';
+    };
+    /**
      * List not found
      */
     404: {
@@ -2667,6 +2726,15 @@ export type DeleteV0ListsData = {
 };
 
 export type DeleteV0ListsErrors = {
+    /**
+     * You do not have permission to delete this list
+     */
+    403: {
+        /**
+         * No permission to access this object
+         */
+        error: 'NO_PERMISSION';
+    };
     /**
      * List not found
      */
@@ -2714,6 +2782,15 @@ export type PostV0ListsErrors = {
          * List title is too long
          */
         error: 'TITLE_TOO_LONG';
+    };
+    /**
+     * You do not have permission to create a list
+     */
+    403: {
+        /**
+         * No permission to access this object
+         */
+        error: 'NO_PERMISSION';
     };
     /**
      * Internal server error
@@ -2796,6 +2873,15 @@ export type PatchV0ListsIdErrors = {
          * List title is too long
          */
         error: 'TITLE_TOO_LONG';
+    };
+    /**
+     * You do not have permission to edit this list
+     */
+    403: {
+        /**
+         * No permission to access this object
+         */
+        error: 'NO_PERMISSION';
     };
     /**
      * List not found
@@ -2919,13 +3005,10 @@ export type PostV0ListsIdMembersData = {
 
 export type PostV0ListsIdMembersErrors = {
     /**
-     * Too many members
+     * Too many members, or already a member
      */
     400: {
-        /**
-         * Too many members to assign list
-         */
-        error: 'TOO_MANY_TARGETS';
+        error: 'TOO_MANY_TARGETS' | 'ALREADY_MEMBER';
     };
     /**
      * You do not have permission to add member to this list
@@ -2977,6 +3060,15 @@ export type GetV0TimelineBookmarksData = {
 };
 
 export type GetV0TimelineBookmarksErrors = {
+    /**
+     * Conflicting cursors
+     */
+    400: {
+        /**
+         * before_id and after_id cannot be specified at the same time
+         */
+        error: 'CONFLICTING_CURSORS';
+    };
     /**
      * Nothing left
      */
@@ -3153,6 +3245,15 @@ export type GetV0TimelinePublicData = {
 
 export type GetV0TimelinePublicErrors = {
     /**
+     * Conflicting cursors
+     */
+    400: {
+        /**
+         * before_id and after_id cannot be specified at the same time
+         */
+        error: 'CONFLICTING_CURSORS';
+    };
+    /**
      * Nothing left
      */
     404: {
@@ -3192,7 +3293,7 @@ export type GetV0NotificationsData = {
          * Return notes after this notification ID. Specified notification is not included.
          */
         after_id?: string;
-        include_read?: boolean | null;
+        include_read?: boolean;
     };
     url: '/v0/notifications';
 };
@@ -3231,7 +3332,7 @@ export type GetV0NotificationsResponses = {
             id: string;
             name: string;
             nickname: string;
-            avatar: string;
+            avatar: string | '';
         };
         createdAt: string;
         type: 'followed';
@@ -3242,7 +3343,7 @@ export type GetV0NotificationsResponses = {
             id: string;
             name: string;
             nickname: string;
-            avatar: string;
+            avatar: string | '';
         };
         createdAt: string;
         type: 'followAccepted';
@@ -3253,7 +3354,7 @@ export type GetV0NotificationsResponses = {
             id: string;
             name: string;
             nickname: string;
-            avatar: string;
+            avatar: string | '';
         };
         createdAt: string;
         type: 'followRequested';
@@ -3264,7 +3365,7 @@ export type GetV0NotificationsResponses = {
             id: string;
             name: string;
             nickname: string;
-            avatar: string;
+            avatar: string | '';
         };
         createdAt: string;
         type: 'mentioned';
@@ -3276,7 +3377,7 @@ export type GetV0NotificationsResponses = {
             id: string;
             name: string;
             nickname: string;
-            avatar: string;
+            avatar: string | '';
         };
         createdAt: string;
         type: 'renoted';
@@ -3288,7 +3389,7 @@ export type GetV0NotificationsResponses = {
             id: string;
             name: string;
             nickname: string;
-            avatar: string;
+            avatar: string | '';
         };
         createdAt: string;
         type: 'reacted';
@@ -3313,10 +3414,22 @@ export type PostV0NotificationsIdReadData = {
 
 export type PostV0NotificationsIdReadErrors = {
     /**
+     * Already read
+     */
+    400: {
+        error: 'ALREADY_READ';
+    };
+    /**
      * Forbidden
      */
     403: {
         error: 'NO_PERMISSION';
+    };
+    /**
+     * Not found
+     */
+    404: {
+        error: 'NOTIFICATION_NOT_FOUND';
     };
     /**
      * Internal error
